@@ -418,7 +418,7 @@ $('send2').onclick=async()=>{
 };
 $('msg').onkeydown=e=>{if(e.key==='Enter')$('send').click()};
 for(let i=0;i<14;i++){const m=document.createElement('i');m.className='mote';m.style.cssText=`left:${Math.random()*95}%;top:${30+Math.random()*65}%;animation-delay:-${Math.random()*9}s`;document.querySelectorAll('.table')[i%2].append(m)}
-hands();hud();lock(true);lockStart(false);const API='https://ВАШ-ВОРКЕР.workers.dev';
+hands();hud();lock(true);lockStart(false);const API='https://silent-star-6106.kirillryabchenko2007.workers.dev/';
 const call=async path=>{const r=await fetch(API+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:tg?.initData||''})});if(!r.ok)throw new Error(r.status);return r.json()};
 function setPro(until){
   s.proUntil=until;s.pro=until>Date.now();if(!s.pro)s.skin=0;
