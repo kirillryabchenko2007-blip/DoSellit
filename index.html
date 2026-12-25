@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Сделай это</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Neucha&family=Rubik:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--wall:#3526c9;--red:#ff3d57;--lemon:#ffd83d;--paper:#fffaf0;--ink:#14102b;--wood:#c9622f}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--wall);color:var(--paper);font:16px Rubik,sans-serif;display:flex;flex-direction:column}
+header,nav{display:flex;align-items:center;gap:8px;padding:10px 14px}
+header{justify-content:space-between}
+h1{margin:0;font:26px 'Russo One',sans-serif;text-shadow:3px 3px 0 var(--red)}
+.coin{background:var(--lemon);color:var(--ink);padding:5px 12px;border-radius:20px;font-family:'Russo One';box-shadow:0 3px 0 var(--ink)}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 12px;gap:8px}
+[hidden]{display:none!important}
+button{font:16px 'Russo One',sans-serif;border:3px solid var(--ink);border-radius:14px;background:var(--lemon);color:var(--ink);padding:11px;box-shadow:0 5px 0 var(--ink);cursor:pointer}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{opacity:.45}
+.red{background:var(--red);color:#fff}
+.table{flex:1;min-height:0;position:relative;overflow:hidden;border:4px solid var(--ink);border-radius:26px;background:repeating-linear-gradient(90deg,#0000 0 58px,#0003 58px 61px),var(--wood);box-shadow:inset 0 0 50px #0006}
+#card{position:absolute;left:8%;right:8%;top:16%;min-height:56%;background:var(--paper);color:var(--ink);border-radius:12px;padding:22px 18px;transform:rotate(-3deg);box-shadow:0 14px 22px #0007;display:flex;flex-direction:column;justify-content:center;text-align:center;font:34px/1.1 Neucha,cursive}
+#card small{font:13px 'Russo One';color:var(--red);margin-bottom:14px}
+#stamp{position:absolute;top:45%;left:18%;border:6px solid var(--red);color:var(--red);font:34px 'Russo One';padding:4px 12px;transform:rotate(-16deg);opacity:0;z-index:2;background:#fffaf0dd}
+#pet{position:absolute;right:10px;bottom:10px;width:70px;height:70px;image-rendering:pixelated}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+input{font:16px Rubik;border:3px solid var(--ink);border-radius:14px;padding:10px;width:100%}
+.row button{flex:0 0 108px}
+nav{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:#5a4be0;color:#fff}nav button.on{background:var(--paper);color:var(--ink)}
+svg{position:absolute;inset:0;width:100%;height:100%}
+#bubble{position:absolute;top:8px;left:8px;right:8px;background:var(--paper);color:var(--ink);border-radius:14px;padding:8px 12px;font:20px/1.15 Neucha;text-align:center;z-index:2}
+#hud{position:absolute;bottom:6px;left:10px;right:10px;display:flex;justify-content:space-between;font:13px 'Russo One';text-shadow:0 2px 0 var(--ink);z-index:2}
+.a{transition:transform .45s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:center}
+#reels{position:absolute;inset:0;background:#14102bee;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:20px;text-align:center;transition:transform .6s cubic-bezier(.6,-.4,.7,1)}
+.reel{background:var(--paper);color:var(--ink);border:5px solid var(--lemon);border-radius:14px;font:26px 'Russo One';height:84px;display:grid;place-items:center;box-shadow:inset 0 14px 14px -8px #0006,inset 0 -14px 14px -8px #0006}
+
+:root{--red:#e8705f;--lemon:#f4d58d;--ink:#2a1f2b}
+body{background:radial-gradient(120% 70% at 50% 0,#6b4a5e,#34263a 60%,#251b2b)}
+h1{text-shadow:3px 3px 0 #0006;color:#ffe9c9}
+.table{border:10px solid #7a4b36;outline:3px solid var(--ink);background:radial-gradient(ellipse at 50% 38%,#8aa58a,#557361 55%,#2f463f);box-shadow:inset 0 0 0 3px #c99a6b,inset 0 0 60px #0008,0 10px 24px #0007}
+.table:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 45% at 50% 40%,#ffe2a62e,#0000 70%);animation:lamp 5s ease-in-out infinite alternate}
+@keyframes lamp{from{translate:-12px 0;opacity:.7}to{translate:12px 0;opacity:1}}
+.mote{position:absolute;width:4px;height:4px;border-radius:9px;background:#ffeec2;opacity:.35;animation:mote 9s linear infinite}
+@keyframes mote{to{translate:30px -160px;opacity:0}}
+#card{background:repeating-linear-gradient(#0000 0 37px,#7a4b3622 37px 38px),#fbf1dc;box-shadow:0 2px 0 #d9c7a3,5px 8px 0 -1px #e8d8b5,10px 16px 0 -2px #d2bd94,0 26px 30px #0008}
+#card:before{content:"";position:absolute;top:-13px;left:32%;width:36%;height:28px;background:#f4d58dcc;rotate:3deg}
+#dots{font-size:14px;color:#b98a5e;margin-top:16px;letter-spacing:6px}
+.red{color:#2a1f2b}
+nav button{background:#4a374d;color:#ffe9c9}
+.reel{border-color:#c99a6b}#reels{background:#251b2bf2}
+#sold{position:absolute;top:40%;left:0;right:0;text-align:center;font:52px 'Russo One';color:#ffe2a6;text-shadow:4px 4px 0 var(--ink);rotate:-10deg;z-index:5;opacity:0;pointer-events:none}
+#meter{height:22px;flex:none;border-radius:20px;background:#0006;position:relative;overflow:hidden;font:12px/22px 'Russo One';text-align:center}
+#meter i{position:absolute;inset:0 auto 0 0;width:0;background:#7fae7c;transition:width .5s}
+#meter span{position:relative}
+#chips{display:flex;gap:6px;overflow-x:auto;flex:none}
+#chips b{flex:none;padding:5px 10px;border-radius:20px;background:#4a374d;font-size:12px}
+#chips b.hit{background:#f4d58d;color:var(--ink)}
+#event{position:absolute;top:42%;left:14px;right:14px;background:#f4d58d;color:var(--ink);border-radius:14px;padding:12px;font:15px 'Russo One';text-align:center;z-index:4;opacity:0;pointer-events:none}
+#modes button{flex:1;background:#4a374d;color:#ffe9c9;padding:8px}#modes button.on{background:#ffe9c9;color:var(--ink)}
+#test button{flex:1;font-size:11px;padding:7px}
+#shot{position:fixed;inset:0;z-index:20;background:#251b2bf5;display:flex;flex-direction:column;gap:12px;justify-content:center;padding:20px}
+#shot img{width:100%;max-height:65vh;object-fit:contain}
+.skin1 .table{background:radial-gradient(ellipse at 50% 38%,#a8677a,#6e3b51 55%,#3f2233)}
+.skin2 .table{background:radial-gradient(ellipse at 50% 38%,#4d4a5c,#2b2836 60%,#17151f);border-color:#c9a24a}
+#me{display:flex;gap:12px;align-items:center}
+#ava{width:72px;height:72px;flex:none;border-radius:50%;border:3px solid #f4d58d;background:#6b4a5e center/cover;display:grid;place-items:center;font:30px 'Russo One'}
+#nick{font:20px 'Russo One'}#stats{margin:4px 0;font-size:13px;opacity:.8}
+#list{flex:1;min-height:0;overflow:auto}
+.ach{display:flex;gap:12px;align-items:center;background:#4a374d;border-radius:12px;padding:10px;margin-bottom:8px}
+.ach i{font-size:32px;font-style:normal}.ach small{display:block;opacity:.75}
+.ach.no{opacity:.45}.ach.no i{filter:grayscale(1)}
+#toast{position:fixed;right:10px;bottom:90px;width:250px;z-index:30;translate:120% 0;transition:translate .4s;pointer-events:none}
+#toast.on{translate:0}#toast .ach{box-shadow:0 0 0 2px #f4d58d,0 8px 20px #000a}
+#views button{flex:1;background:#4a374d;color:#ffe9c9;padding:8px}#views button.on{background:#ffe9c9;color:var(--ink)}
+#hint{font:19px/1.2 Neucha;text-align:center;color:#ffe2a6}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.grid b{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;background:#4a374d;font-family:'Russo One';color:#a58ba8}
+.grid b.got{background:#f4d58d;color:var(--ink)}
+#prow button{flex:1;background:#f4d58d;font:15px/1.1 Neucha;padding:7px}#prow #dare{flex:0 0 110px;background:#e8705f;font:12px 'Russo One'}
+.skin1 #card{background:#f6d9df}.skin2 #card{background:#2b2836;color:#f6d275;box-shadow:0 0 0 3px #c9a24a,0 26px 30px #0008}
+#me{padding-top:12px}#ava{position:relative}
+#ava.vip{border:4px solid #f6c945;box-shadow:0 0 0 3px #8a6420,0 0 18px #f6c945aa}
+#ava.vip:after{content:"👑";position:absolute;top:-22px;left:50%;translate:-50% 0;font-size:28px;rotate:-8deg}
+#card{top:10%;min-height:66%;font-size:30px}
+#splash{position:fixed;inset:0;z-index:50;background:#8d8a92;box-shadow:0 -6px 0 #5f5c66}
+#splash p{position:absolute;top:50%;left:0;right:0;margin:0;text-align:center;color:#fff;font:34px 'Russo One';letter-spacing:6px}
+#hero{position:absolute;left:calc(50% - 72px);bottom:calc(50% - 6px);width:144px;height:128px;transform-origin:bottom}
+#sc{width:144px;height:128px;margin:0;image-rendering:pixelated}
+#crown{padding:3px 9px;border-radius:20px;box-shadow:0 3px 0 var(--ink);margin-left:auto}
+#paystate{font-size:13px;text-align:center}#paystate:empty{display:none}
+header{gap:6px;flex-wrap:nowrap}
+header h1{font-size:clamp(17px,5.4vw,22px);white-space:nowrap;margin-right:auto}
+header .coin,#crown{white-space:nowrap;flex:none;font-size:14px;padding:5px 9px;line-height:20px}
+#crown{margin-left:0}
+nav button{white-space:nowrap;font-size:14px;padding:11px 4px}
+</style></head><body>
+<div id="splash"><div id="hero"><canvas id="sc" width="18" height="16"></canvas></div><p>LOADING</p></div>
+<header><h1 id="title">Сделай это</h1><button id="crown" aria-label="PRO">👑</button><span class="coin" id="streak"></span><span class="coin" id="coins"></span></header>
+<main id="quest">
+<div class="row" id="modes"><button id="out">🌆 Улица</button><button id="in">🏠 Дома</button></div>
+<div class="table"><div id="card"></div><div id="stamp">СДЕЛАНО</div><canvas id="pet" width="14" height="14"></canvas></div>
+<button class="red" id="done">Выполнил</button>
+<button id="swap">Сменить задание · 15 монет</button><button id="extra">Ещё задание сейчас · 30 монет</button>
+<div class="row" id="prow"><button id="alt"></button><button id="dare">🔥 Дерзкая карта</button></div>
+</main>
+<main id="game" hidden>
+<div class="table">
+<div id="bubble">Садись. Что продаёшь?</div>
+<svg viewBox="0 0 300 360" preserveAspectRatio="xMidYMid meet">
+<g id="buyer" class="a"><path d="M70 130Q75 80 122 72Q112 30 150 28Q188 30 178 72Q225 80 230 130Z" fill="#14102b"/><path d="M105 45Q150 30 195 45L193 38Q180 34 178 12Q150 2 122 12Q120 34 107 38Z" fill="#4a2f3c"/><path d="M120 92L150 128L180 92L150 104Z" fill="#c95f52"/><g id="eyes" fill="#ffd83d" class="a"><ellipse cx="137" cy="56" rx="7" ry="4"/><ellipse cx="163" cy="56" rx="7" ry="4"/></g></g>
+<g id="bh" class="a" fill="#14102b"><circle cx="88" cy="140" r="19"/><circle cx="212" cy="140" r="19"/></g>
+<g transform="translate(252 175)"><circle r="22" fill="#e9dcc3"/><circle r="15" fill="#5a3524"/><path d="M20-6q18 6 0 14" fill="none" stroke="#e9dcc3" stroke-width="6"/></g><ellipse cx="150" cy="210" rx="44" ry="14" fill="#0004"/>
+<text id="thing" class="a" x="150" y="212" font-size="70" text-anchor="middle">❔</text>
+<g transform="translate(80 300)"><g id="lh" class="a"></g></g>
+<g transform="translate(220 300)"><g id="rh" class="a"></g></g>
+</svg>
+<div id="event"></div><div id="sold"></div><div id="hud"><span id="turns"></span></div>
+<div id="reels"><div class="reel" id="item">Что продаём?</div><div class="reel" id="price">За сколько?</div><button class="red" id="spin">Крутить рулетку</button><button id="daily">Товар дня</button><button id="boss">Босс недели</button><button id="share" hidden>Карточка результата</button></div>
+</div>
+<div id="meter"><i></i><span></span></div><div id="chips"></div>
+<div class="row"><input id="msg" placeholder="Уговаривай" maxlength="200"><button id="send">Сказать</button></div>
+<div class="row"><input id="ask" type="number" placeholder="Цена, $"><button class="red" id="offer">Предложить</button></div>
+</main>
+<main id="profile" hidden>
+<div id="me"><div id="ava"></div><div><b id="nick"></b><p id="stats"></p></div></div>
+<button id="buy"></button><div id="paystate"></div><button id="skin">Сменить скин</button>
+<div class="row" id="views"><button id="va" class="on">Достижения</button><button id="vc">Коллекция</button></div>
+<div id="hint"></div>
+<div id="list"></div>
+</main>
+<div id="toast"></div>
+<nav><button id="t1" class="on">Сделай это</button><button id="t2">Продай это</button><button id="t3">Профиль</button></nav>
+<div id="shot" hidden><img alt="Результат сделки"><button id="send2">Отправить</button><button id="close">Закрыть</button></div>
+<script>
+const $=id=>document.getElementById(id), rnd=a=>a[Math.random()*a.length|0];
+const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+const buzz=t=>{try{tg.HapticFeedback.impactOccurred(t)}catch(e){}};
+const anim=(el,k,d,o={})=>el.animate(k,{duration:d,easing:'cubic-bezier(.2,.9,.3,1)',...o});
+const LEVELS=[
+ ["Спроси у незнакомца, который час","Поздоровайся первым с соседом","Похвали что-то у продавца или кассира","Спроси дорогу, даже если знаешь её","Улыбнись и пожелай кассиру хорошего дня"],
+ ["Попроси совета, что взять в кафе","Сделай искренний комплимент незнакомцу и иди дальше","Спроси в магазине про товар три разных вопроса","Позвони, а не пиши, туда, куда обычно пишешь","Спроси прохожего, какое место рядом он советует"],
+ ["Вежливо попроси скидку там, где её обычно не дают","Расскажи шутку человеку, которого едва знаешь","Запиши 30-секундное видео о себе и отправь другу","Спроси у незнакомца, чем он увлекается","Попроси в кафе стакан воды, ничего не заказывая"]];
+
+const MORE=[
+"Пожелай водителю автобуса хорошего дня|Спроси у кассира, как проходит смена|Придержи дверь и что-нибудь скажи|Спроси, свободно ли место, и сядь|Напиши первым тому, с кем давно молчишь|Спроси у продавца, что он берёт сам|Помаши знакомому первым и окликни по имени|Уточни у прохожего, где ближайшая аптека|Оставь добрый комментарий под своим именем|Скажи знакомому, за что ты ему благодарен|Закажи напиток и спроси, как его готовят|Пройди по улице с поднятой головой и смотри людям в лицо|Спроси у соседа, как у него дела, и дослушай|Скажи «нет» на мелкую просьбу без оправданий|Спроси у кого-нибудь название песни, которая играет",
+"Спроси незнакомца, где он взял такую вещь|Попроси продавца помочь выбрать подарок|Начни разговор в очереди о чём угодно|Спроси у тренера или мастера совет по его делу|Предложи знакомому встретиться, назвав день|Задай вопрос вслух там, где есть другие люди|Попроси попробовать перед покупкой|Расскажи кому-то о своей идее|Спроси прохожего, какой фильм он посоветует|Верни или обменяй вещь, объяснив причину|Спроси у официанта про самое странное блюдо|Попроси кого-то сфотографировать тебя|Скажи фразу на языке, который учишь, живому человеку|Попроси честный отзыв о себе у друга|Поддержи разговор двумя вопросами подряд",
+"Попроси комплимент от заведения, с улыбкой и без нажима|Познакомься и назови своё имя первым|Выложи сторис, где ты говоришь в камеру|Спроси, можно ли присоединиться к игре или занятию|Предложи свои услуги одному человеку|Расскажи компании историю из жизни от начала до конца|Спроси у незнакомца, что хорошего у него было сегодня|Попроси скидку за две вещи сразу|Напиши человеку, чьи работы нравятся, и задай вопрос|Спой негромко пару строк при друге|Сними короткое интервью с согласным знакомым|Открыто признай при друзьях, что чего-то не знаешь|Запишись туда, где никого не знаешь|Попроси о небольшой услуге и спокойно прими отказ|Произнеси тост или короткую речь за столом"];
+MORE.forEach((t,i)=>LEVELS[i].push(...t.split('|')));
+const HOME=[
+"Заправь кровать так, будто придёт проверка|Выкинь пять ненужных вещей|Разбери одну полку|Помой всю посуду под одну песню на максимум энергии|Протри зеркало и скажи отражению комплимент|Устрой 10-минутную уборку на таймер|Разбери карман, сумку или рюкзак|Приготовь что-то простое и красиво подай|Проветри комнату и сделай разминку под трек|Удали 50 лишних фото из телефона",
+"Запиши голосом рекламу вещи, которая лежит рядом|Прочитай вслух страницу тремя разными голосами|Станцуй целую песню, даже если выходит криво|Переставь что-то в комнате, чтобы стало удобнее|Приготовь блюдо, которое никогда не готовил|Отмой то, что давно обходишь стороной|Нарисуй автопортрет за 3 минуты|Час без телефона, займи руки чем угодно|Почини или пришей то, что давно ждёт|Разбери шкаф и отложи вещи, которые не носишь",
+"Сними минутное видео на камеру без дублей|Произнеси перед зеркалом речь на две минуты без пауз|Озвучь сцену из головы за двух персонажей и переслушай|Напиши письмо себе через год|Позвони родным просто поболтать|Научись одному фокусу и покажи кому-нибудь|Сделай генеральную уборку одной комнаты до конца|Придумай и запиши стендап на одну минуту|Выложи то, что сделал своими руками|Пригласи кого-то в гости и приготовь угощение"
+].map(t=>t.split('|'));
+const add=(to,rows)=>rows.forEach((r,i)=>to[i].push(...r.split('|')));
+add(LEVELS,[
+"Скажи продавцу «спасибо», назвав по имени с бейджа|Спроси у незнакомца, как пройти к парку|Кивни и улыбнись трём встречным|Спроси в пекарне, что сегодня самое свежее|Поздоровайся громко, заходя в магазин|Спроси у хозяина собаки, как её зовут|Уточни у водителя, доедешь ли до нужной остановки|Пожелай хорошего вечера уходя",
+"Спроси у незнакомца, что он читает или слушает|Попроси в магазине отложить вещь до завтра|Зайди в новое место и спроси, что у них интересного|Предложи помочь донести тяжёлое и прими любой ответ|Спроси у коллеги, чему у него можно научиться|Сделай заказ, придумав шутку по ходу|Задай вопрос по телефону в трёх разных местах|Расскажи знакомому, чего хочешь добиться в этом году",
+"Зайди на пробное занятие туда, где будешь новичком|Попроси у профессионала пять минут совета|Прочитай что-то вслух перед друзьями|Предложи компании, куда пойти, и веди всех|Выложи своё честное мнение о фильме на видео|Спроси в кафе, можно ли самому выбрать им музыку|Честно скажи другу то, что давно откладывал, по-доброму|Покажи незнакомому человеку, что умеешь, если он не против"]);
+add(HOME,[
+"Сложи вещи со стула славы|Вынеси весь мусор и помой ведро|Полей или протри то, что давно ждёт|Запиши три вещи, которые сегодня получились|Наведи порядок на рабочем столе|Сделай 20 приседаний под любимый трек|Разбери одну папку в телефоне",
+"Спародируй диктора новостей и запиши|Придумай пять способов продать ложку|Выучи 10 слов и скажи их с выражением|Повтори скороговорку пять раз на скорость|Составь план недели и повесь на видное место|Приготовь ужин из того, что уже есть|Нарисуй комикс из трёх кадров о своём дне",
+"Сними обзор на самую странную вещь в доме|Отмой кухню так, чтобы было не стыдно показать|Запиши голосовое самому себе о том, чего боишься меньше|Озвучь минуту фильма без звука|Придумай и проведи презентацию перед зеркалом|Разбери то самое место, куда всё сваливается|Научись готовить одно блюдо без рецепта перед глазами"]);
+const DARE=['Спроси у незнакомца совет, как стать смелее','Представься трём новым людям за день','Запиши опрос на камеру с тем, кто согласился','Скажи тост там, где его никто не ждал, но будут рады','Надень что-то яркое, что давно стеснялся носить','Предложи незнакомцу сыграть в камень-ножницы-бумагу','Попроси бариста придумать тебе напиток','Расскажи другу свой самый неловкий случай','Проведи пять минут прямого эфира','Спроси в магазине, можно ли тебе один раз побыть консультантом'];
+let s={coins:30,done:0,until:0,task:null,seen:[],home:false,other:null,streak:0,last:0,shift:0,pro:false,skin:0,day:0,best:0,week:0,cups:0,completed:[],tickets:0,ticketDay:0,proUntil:0,alts:{},freeDay:0,dareDay:0,args:[0,0,0,0,0,0,0,0]},busy=false;
+try{Object.assign(s,JSON.parse(localStorage.getItem('zg2')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('zg2',JSON.stringify(s))}catch(e){}};
+const level=()=>Math.min(2,s.done/5|0);
+// выданное не повторяется, пока не кончатся все задания
+const newTask=()=>{
+  const all=s.home?HOME:LEVELS;
+  const free=()=>[level(),2,1,0].map(l=>all[l].filter(t=>!s.seen.includes(t))).find(p=>p.length);
+  let p=free();if(!p){s.seen=s.seen.filter(t=>!all.flat().includes(t));p=free()}
+  s.task=rnd(p);s.seen.push(s.task);
+};
+// у каждого режима своя карта, чтобы переключение не меняло задание бесплатно
+const mode=h=>{if(h!==s.home)next(()=>{[s.task,s.other]=[s.other,s.task];s.home=h})};
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)+s.shift;
+const week=()=>Math.floor((today()+3)/7);
+// PRO прощает один пропущенный день
+const alive=()=>s.streak>0&&today()-s.last<=(s.pro?2:1);
+// значок, название, условие, монеты, проверка
+const ACH=[
+['first','👣','Первый шаг','Выполни первое задание',10,()=>s.done>=1],
+['ten','🏃','Разогнался','Выполни 10 заданий',30,()=>s.done>=10],
+['fifty','🦁','Без тормозов','Выполни 50 заданий',100,()=>s.done>=50],
+['sale','🤝','Первая сделка','Продай первый товар',10,()=>s.sold>=1],
+['s500','💵','Пятьсот с порога','Продай товар за $500',30,()=>s.max>=500],
+['s1000','💰','Волк с барахолки','Продай товар за $1000',60,()=>s.max>=1000],
+['shop','🏪','Своя лавка','Заключи 25 сделок',80,()=>s.sold>=25],
+['day','📅','Товар дня','Продай товар дня',20,()=>s.best>0],
+['boss','🏆','Нотариус повержен','Победи босса недели',50,()=>s.cups>=1],
+['week','🔥','Неделя огня','Держи серию 7 дней',70,()=>s.streak>=7]];
+let queue=[],showing=false;
+const badge=(a,got)=>{const d=document.createElement('div');d.className='ach'+(got?'':' no');d.innerHTML=`<i>${a[1]}</i><div><b>${a[2]}</b><small>${a[3]} · +${a[4]} монет</small></div>`;return d};
+function pop(){
+  if(showing||!queue.length)return;showing=true;
+  $('toast').textContent='';$('toast').append(badge(queue.shift(),true));$('toast').className='on';
+  setTimeout(()=>{$('toast').className='';setTimeout(()=>{showing=false;pop()},500)},2800);
+}
+function check(){
+  s.ach=s.ach||[];s.sold=s.sold||0;s.max=s.max||0;
+  ACH.forEach(a=>{if(!s.ach.includes(a[0])&&a[5]()){s.ach.push(a[0]);s.coins+=a[4];queue.push(a)}});
+  pop();
+}
+let view=0;
+function profile(){
+  $('buy').textContent=s.pro?'👑 PRO активна до '+new Date(s.proUntil).toLocaleDateString('ru'):'👑 Получить PRO · 50 ⭐ в месяц';
+  $('buy').disabled=s.pro;$('skin').hidden=!s.pro;
+  const u=window.Telegram?.WebApp?.initDataUnsafe?.user;
+  const name=u?(u.username?'@'+u.username:u.first_name):'Гость';
+  $('nick').textContent=name;
+  $('ava').textContent=u?.photo_url?'':name.replace('@','')[0].toUpperCase();
+  $('ava').style.backgroundImage=u?.photo_url?'url("'+u.photo_url+'")':'';
+  $('stats').textContent=`Заданий: ${s.done}. Сделок: ${s.sold}. Рекорд: $${s.max}. Достижения: ${s.ach.length}/${ACH.length}`;
+  $('va').className=view?'':'on';$('vc').className=view?'on':'';
+  $('list').textContent='';
+  $('ava').classList.toggle('vip',s.pro);
+  if(s.pro)$('stats').textContent+='. Твои сильные доводы: '+(s.args.map((n,i)=>[n,TIPS[i][0]]).filter(a=>a[0]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(a=>a[1]+' ('+a[0]+')').join(', ')||'пока нет');
+  if(!view)return ACH.forEach(a=>$('list').append(badge(a,s.ach.includes(a[0]))));
+  [['Улица',LEVELS],['Дома',HOME],['Дерзкие PRO',[DARE]]].forEach(([where,all])=>all.forEach((tasks,l)=>{
+    const h=document.createElement('p'),grid=document.createElement('div');grid.className='grid';
+    h.textContent=`${where}, уровень ${l+1}: ${tasks.filter(t=>s.completed.includes(t)).length} из ${tasks.length}`;
+    tasks.forEach((t,i)=>{
+      const got=s.completed.includes(t),c=document.createElement('b');c.textContent=got?'✓':'?';c.className=got?'got':'';
+      c.onclick=()=>$('hint').textContent=got?t:'Секретное задание. Откроется, когда выполнишь.';grid.append(c);
+    });
+    $('list').append(h,grid);
+  }));
+}
+function extras(){
+  check();
+  const n=alive()?s.streak:0;
+  $('streak').textContent='🔥 '+n+(s.cups?'  🏆 '+s.cups:'');
+  $('skin').hidden=!s.pro;
+  document.body.className='skin'+s.skin;
+  const x=$('pet').getContext('2d'),box=(c,...r)=>{x.fillStyle=c;x.fillRect(...r)};
+  x.clearRect(0,0,14,14);
+  PIX.forEach((row,j)=>[...row].forEach((c,i)=>{if(C[c])box(c==='r'?['#ff6b4a','#7b5fb5','#2b2836'][s.skin]:C[c],i,j,1,1)}));
+  if(s.skin===2){box('#111',2,6,10,1);box('#111',3,7,3,1);box('#111',8,7,3,1)}
+  if(n>=3)box('#f4d58d',3,10,8,1);
+  if(n>=7){box('#f4d58d',4,0,1,2);box('#f4d58d',6,0,2,2);box('#f4d58d',9,0,1,2);box('#f4d58d',4,2,6,1)}
+  $('pet').style.width=$('pet').style.height=70+Math.min(n,10)*4+'px';
+}
+function draw(){
+  extras();
+  if(!s.task)newTask();
+  const left=s.until-Date.now(),wait=left>0,m=Math.ceil(left/60000);
+  $('coins').textContent='● '+s.coins+'  🎟 '+s.tickets;
+  $('out').className=s.home?'':'on';$('in').className=s.home?'on':'';
+  $('card').innerHTML='<small></small><span></span>';
+  $('card').firstChild.textContent=wait?'Перерыв':(s.home?'Дома':'Улица')+', уровень '+(level()+1);
+  $('card').lastChild.textContent=wait?'Следующая карта через '+(m/60|0)+' ч '+m%60+' мин. Иди что-нибудь продай.':s.task;
+  $('card').insertAdjacentHTML('beforeend','<div id="dots">'+[0,1,2,3,4].map(i=>i<(s.done<10?s.done%5:5)?'●':'○').join('')+'</div>');
+  const free=s.pro&&s.freeDay!==today(),h=s.home?1:0;
+  $('done').disabled=wait;$('swap').disabled=wait||(!free&&s.coins<15);
+  $('swap').textContent=free?'Сменить задание · бесплатно':'Сменить задание · 15 монет';
+  $('prow').hidden=!s.pro||wait;$('dare').disabled=s.dareDay===today();
+  if(s.pro&&(!s.alts[h]||s.alts[h]===s.task)){const all=(s.home?HOME:LEVELS)[level()];s.alts[h]=rnd(all.filter(t=>t!==s.task&&!s.seen.includes(t)))||rnd(all.filter(t=>t!==s.task))}
+  $('alt').textContent='Или: '+s.alts[h];
+  $('extra').hidden=!wait;$('swap').hidden=wait;$('extra').disabled=!s.tickets&&s.coins<30;
+  $('extra').textContent=s.tickets?'Ещё задание · 1 🎟':'Ещё задание сейчас · 30 монет';
+  save();
+}
+// карта прилетает из-за экрана и шлёпается на стол
+function fly(){
+  anim($('card'),[{transform:'translate(120vw,-60vh) rotate(200deg) scale(1.4)'},{transform:'translate(-10px,6px) rotate(-7deg) scale(.96)',offset:.8},{transform:'rotate(-3deg)'}],750);
+  setTimeout(()=>{buzz('heavy');anim($('card').parentNode,[{transform:'translateY(5px)'},{transform:'none'}],200)},600);
+}
+// старая улетает, меняем данные, прилетает новая
+function next(change,stamp){
+  if(busy)return;busy=true;
+  if(stamp){anim($('stamp'),[{opacity:0,scale:3},{opacity:1,scale:1,offset:.25},{opacity:1,scale:1}],800);buzz('rigid')}
+  setTimeout(()=>anim($('card'),[{transform:'rotate(-3deg)'},{transform:'translate(-130vw,20vh) rotate(-50deg)'}],400,{fill:'forwards'}).onfinish=e=>{
+    change();draw();e.target.cancel();fly();busy=false},stamp?750:0);
+}
+$('skin').onclick=()=>{s.skin=(s.skin+1)%3;draw();hands()};
+$('out').onclick=()=>mode(false);$('in').onclick=()=>mode(true);
+$('done').onclick=()=>next(()=>{const d=today();if(s.last!==d){s.streak=alive()?s.streak+1:1;s.last=d}if(!s.completed.includes(s.task))s.completed.push(s.task);s.done++;s.coins+=10;s.until=Date.now()+(s.pro?108e5:216e5);s.alts={};newTask()},true);
+$('swap').onclick=()=>next(()=>{if(s.pro&&s.freeDay!==today())s.freeDay=today();else s.coins-=15;newTask()});
+$('alt').onclick=()=>next(()=>{const h=s.home?1:0;[s.task,s.alts[h]]=[s.alts[h],s.task];if(!s.seen.includes(s.task))s.seen.push(s.task)});
+$('dare').onclick=()=>next(()=>{s.dareDay=today();const p=DARE.filter(t=>!s.completed.includes(t));s.task=rnd(p.length?p:DARE)});
+$('extra').onclick=()=>next(()=>{if(s.tickets)s.tickets--;else s.coins-=30;s.until=0});
+setInterval(()=>{if(!busy)draw()},30000);
+const PIX=["..............","..kk......kk..","..kgk....kgk..","..kggkkkkggk..","..kggggggggk..",".kkkkkggkkkkk.",".kkwrkkkkrwkk.",".kkkkwwwwkkkk.","..gwwwkkwwwg..","...gwwwwwwg...","....rrrrrr....","...rrgggrrr...","..rrrgggrrrr..","..rrrgggrrrr.."];
+const C={k:'#111',g:'#8d8798',w:'#f3ead9',r:'#ff6b4a'}, x=$('pet').getContext('2d');
+PIX.forEach((row,j)=>[...row].forEach((c,i)=>{if(C[c]){x.fillStyle=C[c];x.fillRect(i,j,1,1)}}));
+
+const PRICES=[20,50,100,250,500,1000];
+// аргументы, на которые клюёт покупатель
+const ARGS=[[/редк|уникальн|единствен|коллекц/i,"Редкая, говоришь?"],[/сегодня|сейчас|последн|успе/i,"Не люблю спешку… но ладно."],[/вам|тебе|для вас/i,"Хм, а мне это и правда может пригодиться."],[/\?/,"Хороший вопрос. Дома пустовато."],[/истори|принадлеж|когда-то|знаменит/i,"Ого, с историей."],[/бонус|подар|в придачу|бесплатно/i,"Подарок? Уже интереснее."],[/гаранти|верн|провер/i,"С гарантией спокойнее."],[/статус|зависть|гост|друз|крут/i,"Друзья бы оценили…"]];
+function tab(n){
+  ['quest','game','profile'].forEach((id,i)=>{$(id).hidden=i!==n;$('t'+(i+1)).className=i===n?'on':''});
+  $('title').textContent=['Сделай это','Продай это','Профиль'][n];
+  if(n===0){draw();fly()}
+  if(n===2){draw();profile()}
+}
+$('va').onclick=()=>{view=0;$('hint').textContent='';profile()};$('vc').onclick=()=>{view=1;profile()};
+[0,1,2].forEach(i=>$('t'+(i+1)).onclick=()=>tab(i));
+// руки: ладонью вниз (с ногтями) или раскрытая
+function hand(el,side,open){
+  const c=[['#f0a878','#ffc9a3'],['#4a3d52','#695873'],['#d9ab3d','#f6d275']][s.skin][+open];let h='<g transform="scale('+side+' 1)" stroke="#14102b" stroke-width="3" fill="'+c+'">';
+  h+='<rect x="-30" y="12" width="56" height="80" rx="16"/>';
+  [-33,-17,-1,15].forEach((x,i)=>{const y=[-30,-42,-40,-26][i];h+=`<rect x="${x}" y="${y}" width="17" height="60" rx="8"/>`;if(!open)h+=`<rect x="${x+4}" y="${y+4}" width="9" height="12" rx="4" fill="#ffe3d3" stroke-width="1.5"/>`});
+  h+='<rect x="18" y="0" width="19" height="46" rx="9" transform="rotate(38 28 30)"/><ellipse cx="-3" cy="27" rx="30" ry="25" stroke="none"/>';
+  if(open)h+='<path d="M-24 22Q-5 14 18 26M-20 36Q0 30 14 42" fill="none" stroke-width="2"/>';
+  h+='<path d="M-38 72H34L44 160H-48Z" fill="#4a2f3c"/><rect x="-38" y="66" width="72" height="18" rx="5" fill="#fbf1dc"/>';
+  el.innerHTML=h+'</g>';
+}
+function hands(price){
+  hand($('lh'),1,false);hand($('rh'),-1,!!price);
+  if(price)$('rh').innerHTML+=`<g transform="rotate(-6)"><rect x="-38" y="8" width="76" height="34" rx="8" fill="#ffd83d" stroke="#14102b" stroke-width="3"/><text y="32" text-anchor="middle" font-family="Russo One" font-size="20" fill="#14102b">$${price}</text></g>`;
+  anim($('rh'),[{scale:'1 1'},{scale:'0.1 1'},{scale:'1 1'}],300);
+}
+const ITEMS=[['Кактус','🌵'],['Одеяло бабушки','🧶'],['Холодильник','🧊'],['Шариковая ручка','🖊️'],['Старая машина','🚗'],['Носок','🧦'],['Кирпич','🧱'],['Резиновая утка','🦆'],['Клавиатура','⌨️'],['Ржавый велик','🚲'],['Дорожный знак','🚸'],['Палка','🪵'],['Чипсы','🥔'],['Сковородка','🍳'],['Гитара без струн','🎸'],['Чемодан','🧳'],['Садовый гном','🧙'],['Унитаз','🚽'],['Череп из пластика','💀'],['Один ботинок','👞'],['Телефон с диском','☎️'],['Ананас','🍍']];
+let g=null;
+// имя, любимый довод, ходы, жадность, реплика
+const BUYERS=[['Скряга Толик',5,10,.9,'Я за копейку удавлюсь.'],['Мечтатель Арчи',4,10,1,'Люблю вещи с прошлым.'],['Торопыга Макс',1,7,1.05,'Быстрее, у меня такси!'],['Мажор Эдик',7,9,1.15,'Мне нужно то, чего нет у других.'],['Подозрительная Зина',6,10,.95,'Знаю я вас, продавцов.']];
+// текст, ходы, интерес, множитель монет
+const EVENTS=[['📞 Ему звонит мама',-1,0,1],['🐈 Кот понюхал товар. Одобряет!',0,1,1],['🕵️ Конкурент: «У меня дешевле!»',0,-1,1],['⚡ Золотой час: монеты ×2',0,0,2],['☕ Принесли чай, никто не спешит',2,0,1],['👀 Зеваки тоже хотят эту вещь',0,1,1],['💥 Товар чихнул пылью',0,-1,1]];
+const event=()=>{
+  if(g.kind||Math.random()>.3)return;
+  const e=rnd(EVENTS);g.turns=Math.max(1,g.turns+e[1]);g.extra+=e[2];g.mult=Math.max(g.mult,e[3]);
+  $('event').textContent=e[0];beep(880,660);
+  anim($('event'),[{translate:'110% 0',opacity:1},{translate:'0 0',opacity:1,offset:.15},{translate:'0 0',opacity:1,offset:.85},{translate:'-110% 0',opacity:1}],2400);
+};
+const say=t=>{$('bubble').textContent=t;anim($('bubble'),[{scale:.8},{scale:1}],250)};
+const TIPS=[['Редкость','Почему вещь редкая?'],['Срочность','Почему брать сегодня?'],['Польза','Зачем это именно ему? (вам…)'],['Вопрос','Спроси его о чём-нибудь?'],['История','Расскажи историю вещи'],['Бонус','Что дашь в подарок?'],['Гарантия','Чем гарантируешь?'],['Статус','Что скажут друзья?']];
+const hud=()=>{
+  $('turns').textContent=g?'Ходов: '+g.turns:'';
+  const k=g?Math.min(1,budget()/g.min):0;
+  $('meter').firstChild.style.width=k*100+'%';
+  $('meter').lastChild.textContent=g?(k<1?'Готов дать $'+budget()+' из $'+g.min:'Дозрел! Просит не больше $'+budget()):'';
+  $('chips').innerHTML='';
+  TIPS.forEach((t,i)=>{const c=document.createElement('b');c.textContent=t[0];if(g?.used.has(i))c.className='hit';c.onclick=()=>$('msg').placeholder=t[1];$('chips').append(c)});
+};
+let ac;
+const beep=(...f)=>{try{ac=ac||new AudioContext();f.forEach((v,i)=>{const o=ac.createOscillator(),x=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.value=v;x.gain.setValueAtTime(.12,t);x.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(x).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}};
+const slam=t=>{$('sold').textContent=t;anim($('sold'),[{opacity:0,scale:3},{opacity:1,scale:1,offset:.2},{opacity:1,scale:1,offset:.8},{opacity:0,scale:1}],1600)};
+const lock=v=>['msg','send','ask','offer'].forEach(i=>$(i).disabled=v);
+const move=(id,v)=>$(id).style.transform=v;
+function reset(){move('buyer','');move('bh','');move('eyes','');move('thing','')}
+const VIP=[['Коллекционер Леопольд',0,12,1.3,'Беру только диковины.'],['Блогерша Кира',7,11,1.2,'Это будет классно в кадре?']];
+const RARE=[['Корона самозванца','👑'],['Метеорит','☄️'],['Яйцо дракона','🥚'],['Хрустальный шар','🔮'],['Пиратская карта','🗺️']];
+const BOSS=['Нотариус Борис',6,10,.75,'Убедите меня. Документально.'];
+const preset=m=>{const d=today();return m==='day'?{it:ITEMS[d%ITEMS.length],type:BUYERS[d%5],min:PRICES[d%6]}:m==='boss'?{it:ITEMS[week()*7%ITEMS.length],type:BOSS,min:1000}:null};
+const lockStart=v=>['spin','daily','boss'].forEach(i=>$(i).disabled=v||(i==='boss'&&s.week===week()));
+const start=m=>{const fix=preset(m);$('share').hidden=true;lockStart(true);
+  $('spin').disabled=true;let n=0,it;const min=fix?fix.min:rnd(PRICES);
+  const roll=()=>{
+    if(n<20){it=n===19&&fix?fix.it:rnd(s.pro?[...ITEMS,...RARE]:ITEMS);$('item').textContent=it[1]+' '+it[0]}
+    $('price').textContent='мин. $'+(n<32?rnd(PRICES):min);
+    anim($(n<20?'item':'price'),[{translate:'0 -10px'},{translate:'0 0'}],70);buzz('light');beep(300+n*15);
+    if(++n<=32)return setTimeout(roll,45+n*n/8);
+    setTimeout(()=>{
+      const type=fix?fix.type:rnd(s.pro?[...BUYERS,...VIP]:BUYERS);
+      g={min,used:new Set(),turns:type[2],type,extra:0,mult:1,kind:m};
+      $('thing').textContent=it[1];reset();hands();hud();lock(false);
+      $('reels').style.transform='translateY(-110%)';
+      say(type[0]+': '+type[4]+' (минимум $'+min+')');
+      anim($('thing'),[{translate:'0 -300px'},{translate:'0 0'}],600);
+    },700);
+  };roll();
+};
+const budget=()=>Math.round(g.min*g.type[3]*(0.4+0.15*Math.max(0,g.used.size+g.extra+(g.used.has(g.type[1])?1:0))));
+function end(){g=null;lock(true);setTimeout(()=>{$('reels').style.transform='';lockStart(false);$('spin').textContent='Ещё раунд';$('msg').value=$('ask').value=''},2600)}
+function spend(){hud();if(--g.turns<=0){say('Всё, я пошёл.');slam('УШЁЛ');beep(300,220,150);move('buyer','translateY(-160px)');move('bh','translateY(-200px)');end();return}event();hud()}
+$('send').onclick=()=>{
+  const t=$('msg').value.trim();if(!g||!t)return;$('msg').value='';hands();
+  const hits=ARGS.map((a,i)=>i).filter(i=>!g.used.has(i)&&ARGS[i][0].test(t)).slice(0,2);
+  hits.forEach(i=>{g.used.add(i);s.args[i]++});save();
+  say(hits.length?ARGS[hits[0]][1]:rnd(['Не убедил.','И что?','Это я уже слышал.','Дорого как-то.']));
+  move('buyer',hits.length?'translateY(12px) scale(1.08)':'translateY(-6px) scale(.95)');
+  move('eyes',hits.length?'scaleY(1.8)':'scaleY(.35)');
+  beep(...(hits.length?[520,780]:[200]));
+  if(hits.length)anim($('thing'),[{scale:1},{scale:1.25},{scale:1}],350);
+  spend();
+};
+$('offer').onclick=()=>{
+  const p=Math.round(+$('ask').value);if(!g||!(p>0))return;hands(p);buzz('medium');
+  if(p<g.min){say('Эй, дешевле $'+g.min+' тебе нельзя.');return}
+  if(p<=budget()){
+    const win=g.mult*(20+Math.min(30,Math.round((p/g.min-1)*100)));
+    s.coins+=win;result(p);draw();say('По рукам! +'+win+' монет');slam('ПРОДАНО');beep(523,659,784,1046);
+    move('bh','translateY(95px)');move('thing','translateY(-90px) scale(.7)');
+    for(let i=0;i<18;i++){const c=document.createElement('div');c.textContent='🪙';c.style.cssText='position:absolute;top:-30px;font-size:24px;z-index:4;left:'+Math.random()*90+'%';$('bubble').parentNode.append(c);anim(c,[{translate:'0 0'},{translate:'0 70vh',rotate:'360deg'}],900+Math.random()*900,{fill:'forwards'}).onfinish=()=>c.remove()}
+    end();return;
+  }
+  say(budget()>g.min*.8?'Почти. Дам $'+budget()+'. Дожми меня.':'Не смеши. Пока дам только $'+budget()+'.');
+  anim($('bh'),[{translate:'0 -30px'},{translate:'0 8px'},{translate:'0 0'}],300);
+  anim($('bubble').parentNode,[{translate:'-8px'},{translate:'8px'},{translate:'0'}],250);
+  spend();
+};
+$('spin').onclick=()=>start();$('daily').onclick=()=>start('day');$('boss').onclick=()=>start('boss');
+let last;
+function result(p){
+  if(s.ticketDay!==today()){s.ticketDay=today();s.tickets++;setTimeout(()=>say('Первая сделка дня: +1 🎟'),1200)}
+  s.sold=(s.sold||0)+1;s.max=Math.max(s.max||0,p);
+  let note='';
+  if(g.kind==='day'){if(s.day!==today()){s.day=today();s.best=0}s.best=Math.max(s.best,p);note='Товар дня, мой рекорд $'+s.best}
+  if(g.kind==='boss'){s.week=week();s.cups++;note='Босс недели повержен 🏆'}
+  last={p,name:g.name,icon:$('thing').textContent,who:g.type[0],note};$('share').hidden=false;
+}
+let png;
+$('share').onclick=()=>{
+  const c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d');
+  x.fillStyle='#34263a';x.fillRect(0,0,1080,1080);x.fillStyle='#fbf1dc';x.fillRect(80,80,920,920);x.textAlign='center';
+  const t=(v,y,px,col='#2a1f2b')=>{x.fillStyle=col;x.font=px+'px "Russo One",sans-serif';x.fillText(v,540,y,860)};
+  t('Я впарил',210,60);t(last.icon,450,200);t(last.name,560,70);t('за $'+last.p,750,170,'#c95f52');
+  t('Покупатель: '+last.who,850,44);t(last.note||'Сможешь дороже?',930,44);
+  png=c.toDataURL('image/png');$('shot').querySelector('img').src=png;$('shot').hidden=false;
+};
+$('close').onclick=()=>$('shot').hidden=true;
+$('send2').onclick=async()=>{
+  try{const f=new File([await(await fetch(png)).blob()],'sdelka.png',{type:'image/png'});await navigator.share({files:[f]})}
+  catch(e){$('send2').textContent='Не вышло: сделай скриншот'}
+};
+$('msg').onkeydown=e=>{if(e.key==='Enter')$('send').click()};
+for(let i=0;i<14;i++){const m=document.createElement('i');m.className='mote';m.style.cssText=`left:${Math.random()*95}%;top:${30+Math.random()*65}%;animation-delay:-${Math.random()*9}s`;document.querySelectorAll('.table')[i%2].append(m)}
+hands();hud();lock(true);lockStart(false);const API='https://ВАШ-ВОРКЕР.workers.dev';
+const call=async path=>{const r=await fetch(API+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:tg?.initData||''})});if(!r.ok)throw new Error(r.status);return r.json()};
+function setPro(until){
+  s.proUntil=until;s.pro=until>Date.now();if(!s.pro)s.skin=0;
+  draw();hands();if(!$('profile').hidden)profile();
+}
+const note=t=>$('paystate').textContent=t;
+$('crown').onclick=()=>tab(2);
+$('buy').onclick=async()=>{
+  if(!tg?.initData)return note('Открой приложение через бота.');
+  $('buy').disabled=true;note('Готовлю счёт…');
+  try{
+    const {link}=await call('/buy');note('');
+    tg.openInvoice(link,status=>{
+      if(status==='paid'){setPro(Date.now()+2592e6);note('Готово, добро пожаловать в PRO!')}
+      else{profile();note(status==='failed'?'Оплата не прошла.':'')}
+    });
+  }catch(e){profile();note('Сервер не отвечает. Попробуй позже.')}
+};
+setPro(s.proUntil||0);
+if(tg?.initData)call('/me').then(r=>setPro(r.until*1000)).catch(()=>{});
+intro();
+function intro(){
+  const x=$('sc').getContext('2d');
+  const px=(c,a,b,w=1,h=1)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
+  // blink: глаза закрыты, pose: 0/1 машет, 2 тянется вверх
+  const frame=(blink,pose)=>{
+    x.clearRect(0,0,18,16);
+    PIX.forEach((row,j)=>[...row].forEach((c,i)=>{if(C[c])px(blink&&j===6&&(c==='w'||c==='r')?C.k:C[c],i+2,j+2)}));
+    if(pose===2)[0,15].forEach(a=>{px(C.g,a+1,2,1,10);px(C.k,a,0,3,2)});
+    else{const y=pose?5:7;px(C.g,12,11,5,1);px(C.g,16,y+2,1,10-y);px(C.k,16,y,2,2)}
+  };
+  let n=0;frame(false,0);
+  const idle=setInterval(()=>{n++;frame(n%9===7,(n>>1)&1)},140);
+  setTimeout(()=>{
+    clearInterval(idle);frame(false,2);
+    const up=$('hero').getBoundingClientRect().top;
+    anim($('hero'),[{translate:'0 0',scale:'1 1'},{translate:'0 0',scale:'1.25 .7',offset:.3},{translate:`0 ${-up-30}px`,scale:'.85 1.2',offset:.75},{translate:`0 ${-up}px`,scale:'1 1'}],800,{fill:'forwards'});
+  },2200);
+  setTimeout(()=>{buzz('heavy');anim($('splash'),[{translate:'0 0'},{translate:'0 -14px',offset:.2},{translate:'0 110%'}],800,{fill:'forwards',easing:'cubic-bezier(.6,0,.8,.4)'})},3300);
+  setTimeout(()=>{$('splash').remove();fly()},4100);
+}
+</script></body></html>
